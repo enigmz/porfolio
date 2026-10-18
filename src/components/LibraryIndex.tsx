@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SpotlightCard from "@/components/SpotlightCard";
 import type { LibraryMeta } from "@/demos/registry";
 
 export default function LibraryIndex({ library }: { library: LibraryMeta }) {
@@ -36,10 +37,10 @@ export default function LibraryIndex({ library }: { library: LibraryMeta }) {
 
         <section className="grid gap-6 sm:grid-cols-2">
           {library.demos.map((demo) => (
-            <Link
+            <SpotlightCard
               key={demo.slug}
               href={`/${library.id}/${demo.slug}`}
-              className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${library.accent} p-6 transition-transform hover:-translate-y-1`}
+              className={`group block overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${library.accent} p-6 transition-transform hover:-translate-y-1`}
             >
               <h2 className="text-2xl font-semibold">{demo.title}</h2>
               <p className="mt-2 text-sm text-white/60">{demo.description}</p>
@@ -56,7 +57,7 @@ export default function LibraryIndex({ library }: { library: LibraryMeta }) {
               <span className="mt-6 inline-block text-sm font-medium text-white/80 transition-transform group-hover:translate-x-1">
                 Open demo →
               </span>
-            </Link>
+            </SpotlightCard>
           ))}
         </section>
       </div>

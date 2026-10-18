@@ -12,6 +12,20 @@ const scenes: Record<string, ComponentType> = {
     ssr: false,
     loading,
   }),
+  "bar-chart": dynamic(() => import("./scenes/BarChart"), { ssr: false, loading }),
+  "donut-chart": dynamic(() => import("./scenes/DonutChart"), { ssr: false, loading }),
+  "area-chart": dynamic(() => import("./scenes/AreaChart"), { ssr: false, loading }),
+  "scatter-plot": dynamic(() => import("./scenes/ScatterPlot"), { ssr: false, loading }),
+  "multi-line": dynamic(() => import("./scenes/MultiLine"), { ssr: false, loading }),
+  "calendar-heatmap": dynamic(() => import("./scenes/CalendarHeatmap"), {
+    ssr: false,
+    loading,
+  }),
+  sankey: dynamic(() => import("./scenes/Sankey"), { ssr: false, loading }),
+  "choropleth-map": dynamic(() => import("./scenes/ChoroplethMap"), {
+    ssr: false,
+    loading,
+  }),
 };
 
 export default function D3Demo({ slug }: { slug: string }) {

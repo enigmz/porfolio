@@ -1,5 +1,5 @@
-import Link from "next/link";
 import BackendStatus from "@/components/BackendStatus";
+import SpotlightCard from "@/components/SpotlightCard";
 import { libraryList } from "@/demos/registry";
 
 export default function Home() {
@@ -20,10 +20,10 @@ export default function Home() {
 
         <section className="grid gap-6 sm:grid-cols-2">
           {libraryList.map((library) => (
-            <Link
+            <SpotlightCard
               key={library.id}
               href={`/${library.id}`}
-              className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${library.accent} p-6 transition-transform hover:-translate-y-1`}
+              className={`group block overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${library.accent} p-6 transition-transform hover:-translate-y-1`}
             >
               <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/50">
                 <span className={`h-2 w-2 rounded-full ${library.dot}`} />
@@ -34,7 +34,7 @@ export default function Home() {
               <span className="mt-6 inline-block text-sm font-medium text-white/80 transition-transform group-hover:translate-x-1">
                 View demos →
               </span>
-            </Link>
+            </SpotlightCard>
           ))}
         </section>
 

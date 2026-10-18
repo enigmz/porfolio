@@ -129,6 +129,62 @@ export const libraries: Record<LibraryId, LibraryMeta> = {
           "A live multi-series line chart driven by random-walk data, with animated axes.",
         tags: ["scales", "transitions", "real-time"],
       },
+      {
+        slug: "bar-chart",
+        title: "Animated Bar Chart",
+        description:
+          "A categorical bar chart whose values re-shuffle on a timer with smooth transitions.",
+        tags: ["scaleBand", "transitions"],
+      },
+      {
+        slug: "donut-chart",
+        title: "Donut Chart",
+        description:
+          "An arc/pie layout with animated slice tweening and a live total in the center.",
+        tags: ["d3-shape", "arcs", "transitions"],
+      },
+      {
+        slug: "area-chart",
+        title: "Gradient Area Chart",
+        description:
+          "A smooth area chart with a gradient fill and an interactive hover crosshair.",
+        tags: ["d3-shape", "gradient", "interactive"],
+      },
+      {
+        slug: "scatter-plot",
+        title: "Scatter Plot",
+        description:
+          "Clustered points on linear axes with an animated entrance and color-coded groups.",
+        tags: ["scaleLinear", "clusters"],
+      },
+      {
+        slug: "multi-line",
+        title: "Multi-Line Chart",
+        description:
+          "Several time series with a hover tooltip, a toggleable legend and horizontal zoom/pan.",
+        tags: ["d3-zoom", "tooltip", "legend"],
+      },
+      {
+        slug: "calendar-heatmap",
+        title: "Calendar Heatmap",
+        description:
+          "A full year of daily values laid out as a GitHub-style contribution calendar.",
+        tags: ["time", "sequential color"],
+      },
+      {
+        slug: "sankey",
+        title: "Sankey Diagram",
+        description:
+          "Weighted flows between stages rendered with the d3-sankey layout.",
+        tags: ["d3-sankey", "flows"],
+      },
+      {
+        slug: "choropleth-map",
+        title: "Choropleth Map",
+        description:
+          "A world map shaded by a per-country metric using d3-geo and TopoJSON, with hover.",
+        tags: ["d3-geo", "topojson", "interactive"],
+      },
     ],
   },
 };
