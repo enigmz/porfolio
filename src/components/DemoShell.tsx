@@ -6,6 +6,8 @@ type DemoShellProps = {
   description: string;
   docsHref: string;
   docsLabel: string;
+  backHref?: string;
+  backLabel?: string;
   children: ReactNode;
 };
 
@@ -14,17 +16,20 @@ export default function DemoShell({
   description,
   docsHref,
   docsLabel,
+  backHref = "/",
+  backLabel = "Back",
   children,
 }: DemoShellProps) {
   return (
-    <div className="flex h-dvh flex-col bg-[#0a0a0f] text-white">
-      <header className="flex items-center justify-between border-b border-white/10 px-5 py-3">
+    <div className="relative h-dvh w-full overflow-hidden bg-[#0a0a0f] text-white">
+      <main className="absolute inset-0">{children}</main>
+      <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between border-b border-white/10 bg-black/40 px-5 py-3 backdrop-blur">
         <div className="flex items-center gap-4">
           <Link
-            href="/"
-            className="rounded-md border border-white/10 px-3 py-1.5 text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white"
+            href={backHref}
+            className="rounded-md border border-white/10 bg-black/20 px-3 py-1.5 text-sm text-white/70 transition-colors hover:bg-white/10 hover:text-white"
           >
-            ← Back
+            ← {backLabel}
           </Link>
           <div>
             <h1 className="text-sm font-semibold">{title}</h1>
@@ -40,7 +45,6 @@ export default function DemoShell({
           {docsLabel} ↗
         </a>
       </header>
-      <main className="relative flex-1">{children}</main>
     </div>
   );
 }

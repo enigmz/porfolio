@@ -8,7 +8,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
  * Three.js demo running on the unified WebGPURenderer, which transparently
  * falls back to a WebGL2 backend when WebGPU is not available.
  */
-export default function ThreeScene() {
+export default function MetalTorus() {
   const mountRef = useRef<HTMLDivElement>(null);
   const [backend, setBackend] = useState<string>("initializing…");
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export default function ThreeScene() {
 
     scene.add(new THREE.AmbientLight(0x404060, 1.2));
 
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
 
     const onResize = () => {
       if (!renderer) return;
@@ -99,7 +99,8 @@ export default function ThreeScene() {
         resizeObserver.observe(mount);
 
         renderer.setAnimationLoop(() => {
-          const t = clock.getElapsedTime();
+          timer.update();
+          const t = timer.getElapsed();
           knot.rotation.x = t * 0.3;
           knot.rotation.y = t * 0.45;
           controls?.update();
@@ -132,7 +133,7 @@ export default function ThreeScene() {
   return (
     <div className="relative h-full w-full">
       <div ref={mountRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
+      <div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
         <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />
         Three.js · {error ? "error" : backend}
       </div>

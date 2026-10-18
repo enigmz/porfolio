@@ -1,21 +1,12 @@
 import type { Metadata } from "next";
-import DemoShell from "@/components/DemoShell";
-import ThreeSceneClient from "@/components/canvas/ThreeSceneClient";
+import LibraryIndex from "@/components/LibraryIndex";
+import { libraries } from "@/demos/registry";
 
 export const metadata: Metadata = {
-  title: "Three.js · WebGPU demo",
-  description: "Three.js scene running on the WebGPURenderer with WebGL2 fallback.",
+  title: "Three.js demos",
+  description: "Interactive Three.js demos running on WebGPU with WebGL2 fallback.",
 };
 
-export default function ThreePage() {
-  return (
-    <DemoShell
-      title="Three.js"
-      description="WebGPURenderer · automatic WebGL2 fallback"
-      docsHref="https://threejs.org/docs/"
-      docsLabel="Three.js docs"
-    >
-      <ThreeSceneClient />
-    </DemoShell>
-  );
+export default function ThreeIndexPage() {
+  return <LibraryIndex library={libraries.three} />;
 }

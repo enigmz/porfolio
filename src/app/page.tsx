@@ -1,22 +1,6 @@
 import Link from "next/link";
 import BackendStatus from "@/components/BackendStatus";
-
-const demos = [
-  {
-    href: "/three",
-    name: "Three.js",
-    tagline: "WebGPURenderer with automatic WebGL2 fallback",
-    accent: "from-indigo-500/20 to-cyan-500/10",
-    dot: "bg-emerald-400",
-  },
-  {
-    href: "/babylon",
-    name: "Babylon.js",
-    tagline: "WebGPUEngine with automatic WebGL2 fallback",
-    accent: "from-amber-500/20 to-rose-500/10",
-    dot: "bg-amber-400",
-  },
-];
+import { libraryList } from "@/demos/registry";
 
 export default function Home() {
   return (
@@ -28,27 +12,27 @@ export default function Home() {
             Real-time graphics on the web
           </h1>
           <p className="max-w-2xl text-lg text-white/60">
-            A portfolio exploring WebGPU and WebGL through interactive scenes
-            built with both Three.js and Babylon.js. Each demo picks the fastest
-            backend your browser supports.
+            A portfolio exploring real-time graphics and data visualization on
+            the web — 3D scenes on WebGPU/WebGL with Three.js, Babylon.js and
+            PlayCanvas, plus data-driven visuals with D3.js.
           </p>
         </header>
 
         <section className="grid gap-6 sm:grid-cols-2">
-          {demos.map((demo) => (
+          {libraryList.map((library) => (
             <Link
-              key={demo.href}
-              href={demo.href}
-              className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${demo.accent} p-6 transition-transform hover:-translate-y-1`}
+              key={library.id}
+              href={`/${library.id}`}
+              className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${library.accent} p-6 transition-transform hover:-translate-y-1`}
             >
               <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/50">
-                <span className={`h-2 w-2 rounded-full ${demo.dot}`} />
-                Live demo
+                <span className={`h-2 w-2 rounded-full ${library.dot}`} />
+                {library.demos.length} demo{library.demos.length === 1 ? "" : "s"}
               </div>
-              <h2 className="mt-4 text-2xl font-semibold">{demo.name}</h2>
-              <p className="mt-2 text-sm text-white/60">{demo.tagline}</p>
+              <h2 className="mt-4 text-2xl font-semibold">{library.name}</h2>
+              <p className="mt-2 text-sm text-white/60">{library.tagline}</p>
               <span className="mt-6 inline-block text-sm font-medium text-white/80 transition-transform group-hover:translate-x-1">
-                Open demo →
+                View demos →
               </span>
             </Link>
           ))}
