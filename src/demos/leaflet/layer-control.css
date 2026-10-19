@@ -1,0 +1,114 @@
+.layer-control-demo .leaflet-control-layers,
+.layer-control-demo .leaflet-control-layers-expanded {
+  min-width: 15.5rem;
+  margin: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(10, 10, 15, 0.82);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  backdrop-filter: blur(12px);
+}
+
+.layer-control-demo .leaflet-control-layers-expanded {
+  padding: 0;
+}
+
+.layer-control-demo .leaflet-control-layers-list {
+  margin: 0;
+  padding: 0.35rem 0.45rem 0.55rem;
+}
+
+.layer-control-demo .portfolio-layers-title {
+  margin: 0;
+  padding: 0.85rem 1rem 0.7rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.layer-control-demo .leaflet-control-layers-base::before,
+.layer-control-demo .leaflet-control-layers-overlays::before {
+  display: block;
+  padding: 0.65rem 0.7rem 0.35rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.layer-control-demo .leaflet-control-layers-base::before {
+  content: "Basemap";
+}
+
+.layer-control-demo .leaflet-control-layers-overlays::before {
+  content: "Overlays";
+}
+
+.layer-control-demo .leaflet-control-layers-separator {
+  height: 1px;
+  margin: 0.45rem 0.7rem;
+  border: 0;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.layer-control-demo .leaflet-control-layers label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.15rem 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+}
+
+.layer-control-demo .leaflet-control-layers label:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.layer-control-demo .leaflet-control-layers-selector {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: none;
+}
+
+.layer-control-demo input[type="radio"].leaflet-control-layers-selector {
+  border-radius: 999px;
+}
+
+.layer-control-demo input[type="checkbox"].leaflet-control-layers-selector {
+  border-radius: 5px;
+}
+
+.layer-control-demo input[type="radio"].leaflet-control-layers-selector:checked {
+  border-color: #67e8f9;
+  background: radial-gradient(circle at center, #22d3ee 0 38%, transparent 42%);
+}
+
+.layer-control-demo input[type="checkbox"].leaflet-control-layers-selector:checked {
+  border-color: #67e8f9;
+  background-color: #22d3ee;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%230a0a0f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.2 6.6 11.2 12.5 4.8'/%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 12px;
+}
+
+.layer-control-demo .leaflet-control-layers-selector:focus-visible {
+  outline: 2px solid rgba(34, 211, 238, 0.7);
+  outline-offset: 2px;
+}

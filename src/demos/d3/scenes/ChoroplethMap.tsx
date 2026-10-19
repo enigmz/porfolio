@@ -19,11 +19,15 @@ function metricFor(id: string | number | undefined): number {
 export default function ChoroplethMap() {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     const container = containerRef.current;
     const svgEl = svgRef.current;
-    if (!container || !svgEl) return;
+    const tooltip = tooltipRef.current;
+    const nameEl = nameRef.current;
+    if (!container || !svgEl || !tooltip || !nameEl) return;
 
     const topology = worldData as unknown as Parameters<typeof topojson.feature>[0];
     const featureCollection = topojson.feature(
@@ -38,18 +42,36 @@ export default function ChoroplethMap() {
 
     const svg = d3.select(svgEl);
     const mapG = svg.append("g");
-    const caption = svg
-      .append("text")
-      .attr("fill", "rgba(255,255,255,0.8)")
-      .attr("font-size", 12)
-      .attr("x", 12)
-      .attr("y", 20)
-      .text("Hover a country");
+
+    const hideTooltip = () => {
+      tooltip.style.opacity = "0";
+      nameEl.textContent = "";
+    };
+
+    const placeTooltip = (event: PointerEvent) => {
+      const bounds = container.getBoundingClientRect();
+      const pad = 12;
+      const tw = tooltip.offsetWidth;
+      const th = tooltip.offsetHeight;
+      let x = event.clientX - bounds.left + 16;
+      let y = event.clientY - bounds.top + 16;
+      if (x + tw > bounds.width - pad) x = event.clientX - bounds.left - tw - 12;
+      if (y + th > bounds.height - pad) y = event.clientY - bounds.top - th - 12;
+      tooltip.style.left = `${Math.max(pad, x)}px`;
+      tooltip.style.top = `${Math.max(pad, y)}px`;
+    };
+
+    const showTooltip = (event: PointerEvent, d: Feature<Geometry, CountryProps>) => {
+      nameEl.textContent = d.properties?.name ?? "Unknown";
+      tooltip.style.opacity = "1";
+      placeTooltip(event);
+    };
 
     const draw = () => {
       const width = container.clientWidth;
       const height = container.clientHeight;
       svg.attr("viewBox", [0, 0, width, height]);
+      hideTooltip();
 
       projection.fitExtent(
         [
@@ -67,13 +89,16 @@ export default function ChoroplethMap() {
         .attr("fill", (d) => color(metricFor(d.id)))
         .attr("stroke", "#0a0a0f")
         .attr("stroke-width", 0.4)
-        .on("mouseover", function (_, d) {
+        .on("pointerenter", function (event, d) {
           d3.select(this).attr("stroke", "#ffffff").attr("stroke-width", 1).raise();
-          caption.text(`${d.properties?.name ?? "—"} — index ${metricFor(d.id)}`);
+          showTooltip(event, d);
         })
-        .on("mouseout", function () {
+        .on("pointermove", (event) => placeTooltip(event))
+        .on("pointerleave", function (event) {
           d3.select(this).attr("stroke", "#0a0a0f").attr("stroke-width", 0.4);
-          caption.text("Hover a country");
+          const next = event.relatedTarget as Node | null;
+          if (next && mapG.node()?.contains(next)) return;
+          hideTooltip();
         });
     };
 
@@ -90,6 +115,15 @@ export default function ChoroplethMap() {
   return (
     <div ref={containerRef} className="relative h-full w-full bg-[#0a0a0f]">
       <svg ref={svgRef} className="block h-full w-full" />
+      <div
+        ref={tooltipRef}
+        className="pointer-events-none absolute z-10 min-w-[8rem] rounded-lg border border-white/10 bg-black/80 px-3 py-2 text-white opacity-0 shadow-lg backdrop-blur"
+        role="tooltip"
+        aria-live="polite"
+      >
+        <p className="text-[10px] font-medium uppercase tracking-widest text-white/45">Country</p>
+        <p ref={nameRef} className="mt-0.5 text-sm font-medium" />
+      </div>
       <div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
         <span className="inline-block h-2 w-2 rounded-full bg-orange-400" />
         D3.js · SVG · d3-geo

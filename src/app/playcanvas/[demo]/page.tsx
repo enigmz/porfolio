@@ -37,6 +37,7 @@ export default async function PlayCanvasDemoPage({
     <DemoShell
       title={`PlayCanvas · ${meta.title}`}
       description={meta.description}
+      tags={meta.tags}
       docsHref={libraries.playcanvas.docsHref}
       docsLabel={libraries.playcanvas.docsLabel}
       backHref="/playcanvas"

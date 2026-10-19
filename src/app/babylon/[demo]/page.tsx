@@ -37,6 +37,7 @@ export default async function BabylonDemoPage({
     <DemoShell
       title={`Babylon.js · ${meta.title}`}
       description={meta.description}
+      tags={meta.tags}
       docsHref={libraries.babylon.docsHref}
       docsLabel={libraries.babylon.docsLabel}
       backHref="/babylon"

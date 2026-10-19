@@ -5,20 +5,20 @@ import { libraryList } from "@/demos/registry";
 export default function Home() {
   return (
     <div className="min-h-dvh bg-[#0a0a0f] text-white">
-      <div className="mx-auto flex max-w-5xl flex-col gap-16 px-6 py-24">
+      <main id="main-content" tabIndex={-1} className="mx-auto flex max-w-5xl flex-col gap-16 px-6 py-24 outline-none">
         <header className="flex flex-col gap-6">
           <BackendStatus />
           <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">
             Real-time graphics on the web
           </h1>
           <p className="max-w-2xl text-lg text-white/60">
-            A portfolio exploring real-time graphics and data visualization on
-            the web — 3D scenes on WebGPU/WebGL with Three.js, Babylon.js and
-            PlayCanvas, plus data-driven visuals with D3.js.
+            A portfolio exploring real-time graphics, data visualization and
+            maps on the web — 3D on WebGPU/WebGL, charts with D3, and
+            interactive GeoJSON maps with Leaflet and Mapbox.
           </p>
         </header>
 
-        <section className="grid gap-6 sm:grid-cols-2">
+        <section aria-label="Libraries" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {libraryList.map((library) => (
             <SpotlightCard
               key={library.id}
@@ -38,10 +38,10 @@ export default function Home() {
           ))}
         </section>
 
-        <footer className="border-t border-white/10 pt-8 text-sm text-white/40">
+        <footer className="border-t border-white/10 pt-8 text-sm text-white/55">
           Built with Next.js, React & TypeScript · WebGPU / WebGL
         </footer>
-      </div>
+      </main>
     </div>
   );
 }

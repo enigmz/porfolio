@@ -23,6 +23,45 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 0;
+  z-index: 100;
+  transform: translateY(-140%);
+  border-radius: 0.5rem;
+  background: #ecfeff;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0a0a0f;
+}
+
+.skip-link:focus {
+  transform: translateY(0.75rem);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 3px;
+}
+
 /* Cursor-following spotlight hover effect for cards. */
 .spotlight-card {
   --mx: 50%;
@@ -76,4 +115,56 @@ body {
   .spotlight-border {
     transition: none;
   }
+}
+
+/* Dark theme for free OSM tiles (Leaflet needs no API token). */
+.leaflet-dark-tiles .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.92);
+}
+.leaflet-dark-tiles .leaflet-container {
+  background: #0a0a0f;
+}
+
+/*
+  Leaflet panes/controls use z-index 400–1000. Without a stacking context those
+  values escape the map and cover DemoShell chrome (back link, caption).
+*/
+.leaflet-container,
+.mapboxgl-map {
+  isolation: isolate;
+  z-index: 0;
+}
+
+/* Keep native map controls below the overlay header. */
+.leaflet-container .leaflet-top,
+.mapboxgl-map .mapboxgl-ctrl-top-left,
+.mapboxgl-map .mapboxgl-ctrl-top-right {
+  top: 4.25rem;
+}
+
+/*
+  Mapbox popups stay white; body text is light, so we force black copy.
+*/
+.mapboxgl-popup .mapboxgl-popup-content {
+  background: #fff;
+  color: #111;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  padding: 10px 12px;
+  font-family: inherit;
+}
+
+.mapboxgl-popup .mapboxgl-popup-content,
+.mapboxgl-popup .mapboxgl-popup-content strong,
+.mapboxgl-popup .mapboxgl-popup-content span {
+  color: #111;
+}
+
+.mapboxgl-popup-close-button {
+  color: #333;
+}
+
+.mapboxgl-popup-close-button:hover {
+  background: transparent;
+  color: #111;
 }

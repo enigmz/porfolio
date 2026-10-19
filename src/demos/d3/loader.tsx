@@ -26,6 +26,24 @@ const scenes: Record<string, ComponentType> = {
     ssr: false,
     loading,
   }),
+  "stacked-bar": dynamic(() => import("./scenes/StackedBar"), { ssr: false, loading }),
+  treemap: dynamic(() => import("./scenes/Treemap"), { ssr: false, loading }),
+  "focus-context": dynamic(() => import("./scenes/FocusContext"), { ssr: false, loading }),
+  "histogram-box": dynamic(() => import("./scenes/HistogramBox"), { ssr: false, loading }),
+  "linked-views": dynamic(() => import("./scenes/LinkedViews"), { ssr: false, loading }),
+  sunburst: dynamic(() => import("./scenes/Sunburst"), { ssr: false, loading }),
+  hexbin: dynamic(() => import("./scenes/Hexbin"), { ssr: false, loading }),
+  "canvas-scatter": dynamic(() => import("./scenes/CanvasScatter"), {
+    ssr: false,
+    loading,
+  }),
+  gantt: dynamic(() => import("./scenes/Gantt"), { ssr: false, loading }),
+  waterfall: dynamic(() => import("./scenes/Waterfall"), { ssr: false, loading }),
+  funnel: dynamic(() => import("./scenes/Funnel"), { ssr: false, loading }),
+  "parallel-coordinates": dynamic(() => import("./scenes/ParallelCoordinates"), {
+    ssr: false,
+    loading,
+  }),
 };
 
 export default function D3Demo({ slug }: { slug: string }) {

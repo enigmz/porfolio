@@ -7,7 +7,8 @@ type Day = { date: Date; value: number; col: number; row: number };
 
 const WEEKS = 53;
 const DAY_LABELS = ["Mon", "Wed", "Fri"];
-const PAD = { top: 24, left: 32, right: 12, bottom: 8 };
+const PAD = { top: 36, left: 40, right: 20, bottom: 8 };
+const HEADER_SAFE = 80;
 
 export default function CalendarHeatmap() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -41,10 +42,11 @@ export default function CalendarHeatmap() {
       .range(["#15181f", "#3b2f12", "#7a5a13", "#c08416", "#f59e0b"]);
 
     const svg = d3.select(svgEl);
-    const cellsG = svg.append("g");
-    const monthsG = svg.append("g");
-    const daysG = svg.append("g");
-    const caption = svg
+    const rootG = svg.append("g");
+    const cellsG = rootG.append("g");
+    const monthsG = rootG.append("g");
+    const daysG = rootG.append("g");
+    const caption = rootG
       .append("text")
       .attr("fill", "rgba(255,255,255,0.75)")
       .attr("font-size", 12)
@@ -60,10 +62,13 @@ export default function CalendarHeatmap() {
       svg.attr("viewBox", [0, 0, width, height]);
 
       const availW = width - PAD.left - PAD.right;
-      const availH = height - PAD.top - PAD.bottom;
-      const cell = Math.max(6, Math.min(availW / WEEKS, availH / 7));
+      const cell = Math.max(6, availW / WEEKS);
       const gap = cell * 0.14;
       const size = cell - gap;
+      const blockH = PAD.top + 7 * cell + PAD.bottom;
+      const offsetY = Math.max(HEADER_SAFE, (height - blockH) / 2);
+
+      rootG.attr("transform", `translate(0,${offsetY})`);
 
       cellsG
         .attr("transform", `translate(${PAD.left},${PAD.top})`)

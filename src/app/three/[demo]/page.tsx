@@ -37,6 +37,7 @@ export default async function ThreeDemoPage({
     <DemoShell
       title={`Three.js · ${meta.title}`}
       description={meta.description}
+      tags={meta.tags}
       docsHref={libraries.three.docsHref}
       docsLabel={libraries.three.docsLabel}
       backHref="/three"

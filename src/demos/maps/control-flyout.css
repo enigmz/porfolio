@@ -1,0 +1,93 @@
+/* Draw demo: keep the top-left toolbar below DemoShell’s header. */
+.map-draw-flyouts.leaflet-container .leaflet-top,
+.map-draw-flyouts.mapboxgl-map .mapboxgl-ctrl-top-left {
+  top: 5.75rem;
+  overflow: visible;
+}
+
+.map-draw-flyouts .leaflet-bar,
+.map-draw-flyouts .leaflet-draw-toolbar,
+.map-draw-flyouts .leaflet-draw-section,
+.map-draw-flyouts .mapboxgl-ctrl-group {
+  overflow: visible;
+}
+
+.map-draw-flyouts .leaflet-bar a,
+.map-draw-flyouts .leaflet-draw-toolbar a,
+.map-draw-flyouts .mapboxgl-ctrl-group button {
+  position: relative;
+  overflow: visible;
+}
+
+.map-draw-flyouts .leaflet-bar a::after,
+.map-draw-flyouts .leaflet-draw-toolbar a::after,
+.map-draw-flyouts .mapboxgl-ctrl-group button::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 100%;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  padding: 0 12px 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  background: rgba(10, 10, 15, 0.92);
+  color: #fff;
+  text-indent: 0;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transform: translateX(-10px);
+  transition:
+    clip-path 0.22s ease,
+    transform 0.22s ease,
+    opacity 0.16s ease;
+}
+
+.map-draw-flyouts .leaflet-bar a:hover,
+.map-draw-flyouts .leaflet-draw-toolbar a:hover,
+.map-draw-flyouts .mapboxgl-ctrl-group button:hover {
+  z-index: 3;
+}
+
+.map-draw-flyouts .leaflet-bar a:hover::after,
+.map-draw-flyouts .leaflet-bar a:focus-visible::after,
+.map-draw-flyouts .leaflet-draw-toolbar a:hover::after,
+.map-draw-flyouts .leaflet-draw-toolbar a:focus-visible::after,
+.map-draw-flyouts .mapboxgl-ctrl-group button:hover::after,
+.map-draw-flyouts .mapboxgl-ctrl-group button:focus-visible::after {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: translateX(0);
+}
+
+/* Don’t fight Leaflet.draw’s click-to-confirm actions strip. */
+.map-draw-flyouts .leaflet-draw-section:has(.leaflet-draw-actions[style*="display: block"]) a::after {
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transform: translateX(-10px);
+}
+
+.map-draw-flyouts .mapbox-gl-draw_clear-all {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23111' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4.5h6l.8 1.3H16v1.4H4V5.8h2.2L7 4.5z'/%3E%3Cpath d='M6.2 7.5h7.6l-.6 8.2H6.8z'/%3E%3Cpath d='M4 16.5h12'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-draw-flyouts .leaflet-bar a::after,
+  .map-draw-flyouts .leaflet-draw-toolbar a::after,
+  .map-draw-flyouts .mapboxgl-ctrl-group button::after {
+    transition: none;
+  }
+}

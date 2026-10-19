@@ -5,7 +5,7 @@ import type { LibraryMeta } from "@/demos/registry";
 export default function LibraryIndex({ library }: { library: LibraryMeta }) {
   return (
     <div className="min-h-dvh bg-[#0a0a0f] text-white">
-      <div className="mx-auto flex max-w-5xl flex-col gap-12 px-6 py-16">
+      <main id="main-content" tabIndex={-1} className="mx-auto flex max-w-5xl flex-col gap-12 px-6 py-16 outline-none">
         <header className="flex flex-col gap-6">
           <div className="flex items-center justify-between">
             <Link
@@ -18,9 +18,10 @@ export default function LibraryIndex({ library }: { library: LibraryMeta }) {
               href={library.docsHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-white/50 transition-colors hover:text-white"
+              className="text-xs text-white/55 transition-colors hover:text-white"
             >
               {library.docsLabel} ↗
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
           <div className="flex flex-col gap-3">
@@ -35,7 +36,7 @@ export default function LibraryIndex({ library }: { library: LibraryMeta }) {
           </div>
         </header>
 
-        <section className="grid gap-6 sm:grid-cols-2">
+        <section aria-label={`${library.name} demos`} className="grid gap-6 sm:grid-cols-2">
           {library.demos.map((demo) => (
             <SpotlightCard
               key={demo.slug}
@@ -60,7 +61,7 @@ export default function LibraryIndex({ library }: { library: LibraryMeta }) {
             </SpotlightCard>
           ))}
         </section>
-      </div>
+      </main>
     </div>
   );
 }

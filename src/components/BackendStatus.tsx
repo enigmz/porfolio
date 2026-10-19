@@ -27,8 +27,12 @@ export default function BackendStatus() {
           : "bg-amber-400";
 
   return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/80">
-      <span className={`h-2 w-2 rounded-full ${dotColor}`} />
+    <div
+      role="status"
+      aria-live="polite"
+      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/80"
+    >
+      <span aria-hidden className={`h-2 w-2 rounded-full ${dotColor}`} />
       {backend === "checking" ? (
         <>Detecting graphics backend…</>
       ) : (
