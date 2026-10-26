@@ -2,16 +2,104 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as pc from "playcanvas";
+import LoadOverlay from "@/demos/gltf/LoadOverlay";
+import { attachOrbit } from "@/demos/playcanvas/orbit";
+import MaterialListPanel from "@/demos/washing-machine/MaterialListPanel";
+import {
+  INITIAL_WASHING_MACHINE_SETTINGS,
+  PLAYCANVAS_WASHER_ORBIT,
+  WASHING_MACHINE_FIT_SPAN,
+  WASHING_MACHINE_HREF,
+  colorFromHex,
+  isGroundMaterial,
+  orbitMoved,
+  preferredMaterial,
+  rgbToHex,
+  type CameraOrbit,
+  type MaterialEdit,
+  type WashingMachineSettings,
+} from "@/demos/washing-machine/config";
+import { prefersReducedMotion } from "@/lib/motion";
 
-/**
- * PlayCanvas demo. `createGraphicsDevice` tries WebGPU first and automatically
- * falls back to WebGL2. Only built-in materials are used, whose shaders are
- * authored in WGSL, so no glslang/twgsl transpilers are required.
- */
-export default function MetalTorus() {
+function snapshotMaterial(material: pc.StandardMaterial): MaterialEdit {
+  return {
+    color: rgbToHex(material.diffuse.r, material.diffuse.g, material.diffuse.b),
+    metalness: material.metalness,
+    roughness: 1 - material.gloss,
+    opacity: material.opacity,
+    emissive: material.emissiveIntensity,
+  };
+}
+
+type OriginalLook = { emissive: pc.Color };
+
+function applyEdit(material: pc.StandardMaterial, original: OriginalLook, edit: MaterialEdit) {
+  const rgb = colorFromHex(edit.color);
+  material.diffuse.set(rgb.r, rgb.g, rgb.b);
+  material.useMetalness = true;
+  material.metalness = edit.metalness;
+  material.gloss = 1 - edit.roughness;
+  material.opacity = edit.opacity;
+  if (edit.emissive <= 0) {
+    material.emissive.set(0, 0, 0);
+    material.emissiveIntensity = 0;
+  } else {
+    const glow = original.emissive.r + original.emissive.g + original.emissive.b;
+    if (glow > 0) material.emissive.copy(original.emissive);
+    else material.emissive.set(1, 1, 1);
+    material.emissiveIntensity = edit.emissive;
+  }
+  material.update();
+}
+
+export default function WashingMachine() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [backend, setBackend] = useState<string>("initializing…");
+  const [backend, setBackend] = useState("initializing…");
+  const [status, setStatus] = useState("Loading model…");
+  const [progress, setProgress] = useState<number | null>(0);
   const [error, setError] = useState<string | null>(null);
+  const [settings, setSettings] = useState<WashingMachineSettings>({
+    ...INITIAL_WASHING_MACHINE_SETTINGS,
+    autoRotate: INITIAL_WASHING_MACHINE_SETTINGS.autoRotate && !prefersReducedMotion(),
+    playAnimation: INITIAL_WASHING_MACHINE_SETTINGS.playAnimation && !prefersReducedMotion(),
+  });
+  const settingsRef = useRef(settings);
+  const originalsRef = useRef<Record<string, MaterialEdit>>({});
+  const [cameraOrbit, setCameraOrbit] = useState<CameraOrbit>(PLAYCANVAS_WASHER_ORBIT);
+  const cameraOrbitRef = useRef(cameraOrbit);
+  const orbitApi = useRef<{
+    read: () => CameraOrbit;
+    write: (patch: Partial<CameraOrbit>) => void;
+  } | null>(null);
+
+  const patch = (next: Partial<WashingMachineSettings>) =>
+    setSettings((current) => ({ ...current, ...next }));
+  const onSelect = (selected: string) => patch({ selected });
+  const onPatchMaterial = (name: string, next: Partial<MaterialEdit>) =>
+    setSettings((current) => ({
+      ...current,
+      materials: {
+        ...current.materials,
+        [name]: { ...current.materials[name], ...next },
+      },
+    }));
+  const onResetMaterial = (name: string) => {
+    const original = originalsRef.current[name];
+    if (original) onPatchMaterial(name, original);
+  };
+  const onCameraChange = (next: Partial<CameraOrbit>) => {
+    patch({ autoRotate: false });
+    orbitApi.current?.write(next);
+    setCameraOrbit((current) => ({ ...current, ...next }));
+  };
+
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
+
+  useEffect(() => {
+    cameraOrbitRef.current = cameraOrbit;
+  }, [cameraOrbit]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -20,28 +108,22 @@ export default function MetalTorus() {
     if (!mount) return;
 
     let app: pc.Application | null = null;
+    let orbit: ReturnType<typeof attachOrbit> | null = null;
     let disposed = false;
     let resizeObserver: ResizeObserver | null = null;
-    const detachers: Array<() => void> = [];
 
     const resize = () => {
       if (!app) return;
-      // Guard against a zero-sized container on the first frame: a 0×0
-      // backbuffer makes the WebGPU device fail to create its render target.
-      app.resizeCanvas(
-        Math.max(1, mount.clientWidth),
-        Math.max(1, mount.clientHeight),
-      );
+      app.resizeCanvas(Math.max(1, mount.clientWidth), Math.max(1, mount.clientHeight));
     };
 
     const init = async () => {
       try {
         const device = await pc.createGraphicsDevice(canvas, {
-          deviceTypes: [pc.DEVICETYPE_WEBGPU], // webgl2 is appended as fallback
+          deviceTypes: [pc.DEVICETYPE_WEBGPU],
           antialias: true,
         });
         device.maxPixelRatio = Math.min(window.devicePixelRatio, 2);
-
         if (disposed) {
           device.destroy();
           return;
@@ -50,137 +132,177 @@ export default function MetalTorus() {
         app = new pc.Application(canvas, { graphicsDevice: device });
         app.setCanvasFillMode(pc.FILLMODE_NONE);
         app.setCanvasResolution(pc.RESOLUTION_AUTO);
-
+        app.scene.ambientLight = new pc.Color(0.42, 0.44, 0.52);
+        app.scene.skyboxIntensity = settingsRef.current.envIntensity;
         setBackend(device.isWebGPU ? "WebGPU" : "WebGL2");
-
-        app.scene.ambientLight = new pc.Color(0.25, 0.27, 0.38);
 
         const camera = new pc.Entity("camera");
         camera.addComponent("camera", {
           clearColor: new pc.Color(0.04, 0.04, 0.06),
           fov: 45,
+          nearClip: 0.05,
+          farClip: 80,
         });
         app.root.addChild(camera);
-
-        // Lightweight orbit controller (drag to rotate, wheel to zoom). Mirrors
-        // the OrbitControls behaviour used in the Three.js and Babylon.js demos.
-        const target = new pc.Vec3(0, 0, 0);
-        const start = new pc.Vec3(4, 2.5, 5);
-        let distance = start.length();
-        let yaw = Math.atan2(start.x, start.z);
-        let pitch = Math.asin(start.y / distance);
-        let autoRotate = true;
-        let dragging = false;
-        let lastX = 0;
-        let lastY = 0;
-
-        const minPitch = -10 * pc.math.DEG_TO_RAD;
-        const maxPitch = 80 * pc.math.DEG_TO_RAD;
-        const minDistance = 4;
-        const maxDistance = 14;
-
-        const onPointerDown = (e: PointerEvent) => {
-          dragging = true;
-          autoRotate = false;
-          lastX = e.clientX;
-          lastY = e.clientY;
-          canvas.style.cursor = "grabbing";
-          canvas.setPointerCapture(e.pointerId);
-        };
-        const onPointerMove = (e: PointerEvent) => {
-          if (!dragging) return;
-          yaw += (e.clientX - lastX) * 0.005;
-          pitch += (e.clientY - lastY) * 0.005;
-          pitch = Math.max(minPitch, Math.min(maxPitch, pitch));
-          lastX = e.clientX;
-          lastY = e.clientY;
-        };
-        const onPointerUp = (e: PointerEvent) => {
-          dragging = false;
-          canvas.style.cursor = "grab";
-          if (canvas.hasPointerCapture(e.pointerId)) {
-            canvas.releasePointerCapture(e.pointerId);
-          }
-        };
-        const onWheel = (e: WheelEvent) => {
-          e.preventDefault();
-          distance = Math.max(
-            minDistance,
-            Math.min(maxDistance, distance + e.deltaY * 0.01),
-          );
-        };
-
-        canvas.style.cursor = "grab";
-        canvas.addEventListener("pointerdown", onPointerDown);
-        canvas.addEventListener("pointermove", onPointerMove);
-        canvas.addEventListener("pointerup", onPointerUp);
-        canvas.addEventListener("pointerleave", onPointerUp);
-        canvas.addEventListener("wheel", onWheel, { passive: false });
-        detachers.push(() => {
-          canvas.removeEventListener("pointerdown", onPointerDown);
-          canvas.removeEventListener("pointermove", onPointerMove);
-          canvas.removeEventListener("pointerup", onPointerUp);
-          canvas.removeEventListener("pointerleave", onPointerUp);
-          canvas.removeEventListener("wheel", onWheel);
-        });
 
         const keyLight = new pc.Entity("keyLight");
         keyLight.addComponent("light", {
           type: "directional",
           color: new pc.Color(1, 1, 1),
-          intensity: 2,
+          intensity: 1.8,
+          castShadows: true,
+          shadowResolution: 2048,
         });
-        keyLight.setEulerAngles(45, 30, 0);
+        keyLight.setEulerAngles(50, 30, 0);
         app.root.addChild(keyLight);
 
-        const rimLight = new pc.Entity("rimLight");
-        rimLight.addComponent("light", {
-          type: "omni",
-          color: new pc.Color(0.13, 0.83, 0.93),
-          intensity: 2,
-          range: 30,
+        const fillLight = new pc.Entity("fillLight");
+        fillLight.addComponent("light", {
+          type: "directional",
+          color: new pc.Color(0.55, 0.62, 0.85),
+          intensity: 0.65,
+          castShadows: false,
         });
-        rimLight.setPosition(-5, 3, -4);
-        app.root.addChild(rimLight);
+        fillLight.setEulerAngles(-20, -140, 0);
+        app.root.addChild(fillLight);
 
-        const material = new pc.StandardMaterial();
-        material.diffuse = new pc.Color(0.39, 0.4, 0.95);
-        material.useMetalness = true;
-        material.metalness = 0.85;
-        material.gloss = 0.82;
-        material.update();
+        const asset = new pc.Asset("washing-machine", "container", { url: WASHING_MACHINE_HREF });
+        app.assets.add(asset);
+        await new Promise<void>((resolve, reject) => {
+          asset.ready(() => resolve());
+          asset.on("error", (message: string) => reject(new Error(message || "GLB load failed")));
+          asset.on("progress", (loaded: number, total?: number) => {
+            if (typeof total === "number" && total > 0) {
+              setProgress(loaded / total);
+              setStatus(`Loading ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`);
+            } else if (loaded >= 0 && loaded <= 1) {
+              setProgress(loaded);
+            }
+          });
+          app!.assets.load(asset);
+        });
+        if (disposed) return;
 
-        const torus = new pc.Entity("torus");
-        torus.addComponent("render", { type: "torus" });
-        torus.render!.material = material;
-        torus.setLocalScale(2, 2, 2);
-        app.root.addChild(torus);
+        const resource = asset.resource as pc.ContainerResource;
+        const entity = resource.instantiateRenderEntity({ castShadows: true });
+        app.root.addChild(entity);
+        entity.syncHierarchy();
 
-        const floorMaterial = new pc.StandardMaterial();
-        floorMaterial.diffuse = new pc.Color(0.07, 0.07, 0.1);
-        floorMaterial.useMetalness = true;
-        floorMaterial.metalness = 0.1;
-        floorMaterial.gloss = 0.1;
-        floorMaterial.update();
+        const grouped = new Map<string, pc.StandardMaterial[]>();
+        const originals = new Map<string, OriginalLook>();
+        const aabb = new pc.BoundingBox();
+        let hasAabb = false;
+        for (const render of entity.findComponents("render") as pc.RenderComponent[]) {
+          for (const instance of render.meshInstances) {
+            instance.castShadow = true;
+            instance.receiveShadow = true;
+            instance.cull = false;
+            const skipGround = isGroundMaterial((instance.material as pc.StandardMaterial | undefined)?.name ?? "");
+            if (!skipGround) {
+              if (!hasAabb) {
+                aabb.copy(instance.aabb);
+                hasAabb = true;
+              } else {
+                aabb.add(instance.aabb);
+              }
+            }
+            const material = instance.material as pc.StandardMaterial | undefined;
+            if (!material) continue;
+            const name = material.name || `material-${grouped.size + 1}`;
+            const bucket = grouped.get(name) ?? [];
+            if (!bucket.includes(material)) bucket.push(material);
+            grouped.set(name, bucket);
+            if (!originals.has(name)) {
+              originals.set(name, { emissive: new pc.Color().copy(material.emissive) });
+            }
+          }
+        }
 
-        const floor = new pc.Entity("floor");
-        floor.addComponent("render", { type: "plane" });
-        floor.render!.material = floorMaterial;
-        floor.setLocalScale(12, 1, 12);
-        floor.setPosition(0, -2, 0);
-        app.root.addChild(floor);
+        const names = [...grouped.keys()];
+        const edits: Record<string, MaterialEdit> = {};
+        for (const name of names) {
+          const sample = grouped.get(name)?.[0];
+          if (!sample) continue;
+          edits[name] = snapshotMaterial(sample);
+        }
+        originalsRef.current = edits;
+        const selected = preferredMaterial(names);
+        settingsRef.current = { ...settingsRef.current, selected, materials: edits };
+        setSettings((current) => ({ ...current, selected, materials: edits }));
 
+        const span = Math.max(aabb.halfExtents.x, aabb.halfExtents.y, aabb.halfExtents.z, 0.0005) * 2;
+        const scale = WASHING_MACHINE_FIT_SPAN / span;
+        entity.setLocalScale(scale, scale, scale);
+        entity.setPosition(-aabb.center.x * scale, -aabb.center.y * scale, -aabb.center.z * scale);
+        entity.syncHierarchy();
+
+        const fitted = new pc.BoundingBox();
+        let fittedReady = false;
+        for (const render of entity.findComponents("render") as pc.RenderComponent[]) {
+          for (const instance of render.meshInstances) {
+            if (isGroundMaterial((instance.material as pc.StandardMaterial | undefined)?.name ?? "")) continue;
+            if (!fittedReady) {
+              fitted.copy(instance.aabb);
+              fittedReady = true;
+            } else {
+              fitted.add(instance.aabb);
+            }
+          }
+        }
+        if (camera.camera) {
+          camera.camera.nearClip = Math.max(PLAYCANVAS_WASHER_ORBIT.radius / 120, 0.02);
+          camera.camera.farClip = Math.max(PLAYCANVAS_WASHER_ORBIT.radius * 40, 40);
+        }
+        orbit = attachOrbit(canvas, camera, {
+          target: fitted.center.clone(),
+          distance: PLAYCANVAS_WASHER_ORBIT.radius,
+          minDistance: 0.15,
+          maxDistance: 20,
+          yaw: PLAYCANVAS_WASHER_ORBIT.alpha,
+          pitch: PLAYCANVAS_WASHER_ORBIT.beta,
+        });
+        orbitApi.current = {
+          read: () => orbit!.getOrbit(),
+          write: (next) => orbit!.setOrbit(next),
+        };
+        orbitApi.current.write(PLAYCANVAS_WASHER_ORBIT);
+        setCameraOrbit(PLAYCANVAS_WASHER_ORBIT);
+
+        if (resource.animations.length) {
+          entity.addComponent("anim", { activate: true });
+          const track = resource.animations[0].resource as pc.AnimTrack;
+          const clipName = track?.name || resource.animations[0].name || "Animation";
+          entity.anim?.assignAnimation(clipName, track);
+          entity.anim?.baseLayer?.play(clipName);
+        }
+
+        setProgress(1);
+        setStatus("Ready");
+
+        const lastApplied = new Map<string, string>();
         app.on("update", (dt: number) => {
-          torus.rotate(dt * 18, dt * 27, 0);
-          if (autoRotate) yaw += dt * 8 * pc.math.DEG_TO_RAD;
-
-          const cosPitch = Math.cos(pitch);
-          camera.setPosition(
-            target.x + distance * cosPitch * Math.sin(yaw),
-            target.y + distance * Math.sin(pitch),
-            target.z + distance * cosPitch * Math.cos(yaw),
-          );
-          camera.lookAt(target.x, target.y, target.z);
+          const current = settingsRef.current;
+          for (const [name, materials] of grouped) {
+            const edit = current.materials[name];
+            const original = originals.get(name);
+            if (!edit || !original) continue;
+            const signature = `${edit.color}:${edit.metalness}:${edit.roughness}:${edit.opacity}:${edit.emissive}`;
+            if (lastApplied.get(name) === signature) continue;
+            lastApplied.set(name, signature);
+            for (const material of materials) applyEdit(material, original, edit);
+          }
+          if (entity.anim?.baseLayer) {
+            entity.anim.baseLayer.playing = current.playAnimation;
+          }
+          const ambient = 0.28 + current.envIntensity * 0.22;
+          app!.scene.ambientLight.set(ambient, ambient, ambient + 0.04);
+          app!.scene.skyboxIntensity = current.envIntensity;
+          orbit?.update(dt, current.autoRotate);
+          const nextOrbit = orbitApi.current?.read();
+          if (nextOrbit && orbitMoved(cameraOrbitRef.current, nextOrbit)) {
+            cameraOrbitRef.current = nextOrbit;
+            setCameraOrbit(nextOrbit);
+          }
         });
 
         resize();
@@ -189,7 +311,9 @@ export default function MetalTorus() {
         resizeObserver.observe(mount);
       } catch (err) {
         console.error(err);
-        setError(err instanceof Error ? err.message : "Failed to init device");
+        setError(err instanceof Error ? err.message : "Failed to load model");
+        setStatus("Could not load GLB");
+        setProgress(null);
       }
     };
 
@@ -198,18 +322,34 @@ export default function MetalTorus() {
     return () => {
       disposed = true;
       resizeObserver?.disconnect();
-      detachers.forEach((detach) => detach());
+      orbit?.dispose();
       app?.destroy();
     };
   }, []);
 
+  const loading = !error && status !== "Ready";
+
   return (
-    <div className="relative h-full w-full">
-      <canvas ref={canvasRef} className="block h-full w-full outline-none" />
-      <div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
-        <span className="inline-block h-2 w-2 rounded-full bg-fuchsia-400" />
-        PlayCanvas · {error ? "error" : backend}
+    <div className="flex h-full min-h-0 w-full">
+      <div className="relative min-h-0 min-w-0 flex-1 bg-[#0a0a0f]">
+        <canvas ref={canvasRef} className="block h-full w-full outline-none" />
+        {loading ? <LoadOverlay label="Loading washing machine…" progress={progress} /> : null}
+        <div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
+          <span className="inline-block h-2 w-2 rounded-full bg-fuchsia-400" />
+          PlayCanvas · {error ? "error" : backend}
+        </div>
       </div>
+      <MaterialListPanel
+        settings={settings}
+        status={error ?? status}
+        progress={progress}
+        onChange={patch}
+        onSelect={onSelect}
+        onPatchMaterial={onPatchMaterial}
+        onResetMaterial={onResetMaterial}
+        camera={cameraOrbit}
+        onCameraChange={onCameraChange}
+      />
     </div>
   );
 }

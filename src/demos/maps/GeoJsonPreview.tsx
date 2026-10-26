@@ -76,11 +76,11 @@ export default function GeoJsonPreview({
     <div
       role="region"
       aria-label="GeoJSON editor"
-      className="relative z-10 flex h-full min-h-0 w-[min(40rem,42vw)] shrink-0 flex-col border-l border-white/10 bg-black/85 text-white backdrop-blur"
+      className="liquid-aside relative z-10 flex h-full min-h-0 w-[min(40rem,42vw)] shrink-0 flex-col text-white"
     >
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 pb-3 pt-[4.75rem]">
+      <div className="liquid-aside-head flex shrink-0 items-center justify-between gap-3 px-5 pb-4 pt-[4.75rem]">
         <div>
-          <h2 className="text-xs font-medium uppercase tracking-widest text-white/55">
+          <h2 className="liquid-kicker">
             GeoJSON
           </h2>
           <p

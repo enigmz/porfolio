@@ -41,11 +41,25 @@ export const libraries: Record<LibraryId, LibraryMeta> = {
     dot: "bg-emerald-400",
     demos: [
       {
-        slug: "metal-torus",
-        title: "Metallic Torus Knot",
+        slug: "planet-coaster",
+        title: "Planet Coaster",
         description:
-          "A physically-based metallic torus knot with key and rim lighting. Orbit with the mouse.",
-        tags: ["PBR", "lighting", "orbit controls"],
+          "A park terrain you can paint. Open the terrain tool, pick a texture and stamp grass, rock or dirt with a circular brush.",
+        tags: ["terrain", "painting", "WebGPU", "live data"],
+      },
+      {
+        slug: "metal-torus",
+        title: "Washing Machine",
+        description:
+          "A GLB washer with its PBR materials listed on the right. Tint, metalness, roughness and glass live.",
+        tags: ["GLTF", "PBR", "materials", "live data"],
+      },
+      {
+        slug: "bedroom",
+        title: "Bedroom Materials",
+        description:
+          "A furnished bedroom GLB. Pick leather, marble, fabric or metal on the right and retune its PBR live.",
+        tags: ["GLTF", "PBR", "materials", "live data"],
       },
       {
         slug: "wave-field",
@@ -53,6 +67,48 @@ export const libraries: Record<LibraryId, LibraryMeta> = {
         description:
           "A grid of GPU-instanced cubes animated by a travelling sine wave to showcase instancing.",
         tags: ["instancing", "animation"],
+      },
+      {
+        slug: "gltf-viewer",
+        title: "GLTF Viewer",
+        description:
+          "A simple GLB with image-based lighting and shadows. Orbit the model and tune exposure live.",
+        tags: ["GLTF", "IBL", "shadows", "live data"],
+      },
+      {
+        slug: "avatar-viewer",
+        title: "WeHumans Avatar",
+        description:
+          "Load a skinned WeHumans GLB, watch the fetch, then orbit the idle clip and switch animations.",
+        tags: ["avatar", "skinning", "GLTF", "live data"],
+      },
+      {
+        slug: "baelo-claudia",
+        title: "Medieval Castle",
+        description:
+          "Load a photogrammetry scan of a European medieval castle. Watch the ~45 MB fetch, then orbit the site.",
+        tags: ["GLTF", "photogrammetry", "location", "live data"],
+      },
+      {
+        slug: "material-lab",
+        title: "Material Lab",
+        description:
+          "One PBR material on a ball, cube and torus. Pick a color and tune metalness, roughness and IBL live.",
+        tags: ["PBR", "materials", "live data"],
+      },
+      {
+        slug: "pick-scene",
+        title: "Pick Scene",
+        description:
+          "Click assembly parts to highlight them, then explode the hierarchy from the panel.",
+        tags: ["picking", "raycast", "interaction"],
+      },
+      {
+        slug: "bloom-nodes",
+        title: "Bloom Nodes",
+        description:
+          "A WebGPU RenderPipeline with TSL bloom on emissive meshes. Strength, radius and threshold are live.",
+        tags: ["TSL", "postprocess", "bloom"],
       },
     ],
   },
@@ -67,10 +123,10 @@ export const libraries: Record<LibraryId, LibraryMeta> = {
     demos: [
       {
         slug: "metal-torus",
-        title: "Metallic Torus Knot",
+        title: "Washing Machine",
         description:
-          "A PBR metallic torus knot lit with a hemispheric and point light. Orbit with the mouse.",
-        tags: ["PBR", "lighting", "ArcRotateCamera"],
+          "The same washer in Babylon: pick a material on the right and retune its PBR live.",
+        tags: ["GLTF", "PBR", "materials", "live data"],
       },
       {
         slug: "wave-field",
@@ -78,6 +134,48 @@ export const libraries: Record<LibraryId, LibraryMeta> = {
         description:
           "A grid of hardware-instanced cubes animated by a travelling sine wave.",
         tags: ["instancing", "animation"],
+      },
+      {
+        slug: "gltf-viewer",
+        title: "GLTF Viewer",
+        description:
+          "A simple GLB loaded into Babylon with IBL, shadows and a live exposure panel.",
+        tags: ["GLTF", "IBL", "shadows", "live data"],
+      },
+      {
+        slug: "avatar-viewer",
+        title: "WeHumans Avatar",
+        description:
+          "The same skinned WeHumans avatar in Babylon: load progress, idle clip and live lighting.",
+        tags: ["avatar", "skinning", "GLTF", "live data"],
+      },
+      {
+        slug: "baelo-claudia",
+        title: "Medieval Castle",
+        description:
+          "The same castle scan in Babylon: stream the capture, then orbit the keep from above.",
+        tags: ["GLTF", "photogrammetry", "location", "live data"],
+      },
+      {
+        slug: "material-lab",
+        title: "Material Lab",
+        description:
+          "The same live PBR lab in Babylon: color picker, metalness, roughness and environment intensity.",
+        tags: ["PBR", "materials", "live data"],
+      },
+      {
+        slug: "pick-scene",
+        title: "Pick Scene",
+        description:
+          "Scene.pick on the same assembly. Highlight the hit mesh and explode the parts.",
+        tags: ["picking", "interaction", "live data"],
+      },
+      {
+        slug: "glow-layer",
+        title: "Glow Layer",
+        description:
+          "Babylon GlowLayer over emissive meshes. Tune intensity and blur without leaving desktop.",
+        tags: ["GlowLayer", "postprocess", "emissive"],
       },
     ],
   },
@@ -92,10 +190,10 @@ export const libraries: Record<LibraryId, LibraryMeta> = {
     demos: [
       {
         slug: "metal-torus",
-        title: "Metallic Torus Knot",
+        title: "Washing Machine",
         description:
-          "A metallic torus knot with a custom orbit controller (drag to rotate, wheel to zoom).",
-        tags: ["PBR", "lighting", "orbit controls"],
+          "The washer as a PlayCanvas entity. Edit washer, glass and ground materials from the side panel.",
+        tags: ["GLTF", "PBR", "materials", "live data"],
       },
       {
         slug: "wave-field",
@@ -103,6 +201,48 @@ export const libraries: Record<LibraryId, LibraryMeta> = {
         description:
           "A grid of cubes animated by a travelling sine wave, orbitable with the mouse.",
         tags: ["entities", "animation"],
+      },
+      {
+        slug: "gltf-viewer",
+        title: "GLTF Viewer",
+        description:
+          "A simple GLB as an entity container: orbit, environment intensity and shadows from the panel.",
+        tags: ["GLTF", "entities", "shadows", "live data"],
+      },
+      {
+        slug: "avatar-viewer",
+        title: "WeHumans Avatar",
+        description:
+          "The same skinned WeHumans avatar as a PlayCanvas entity, with load progress and clip playback.",
+        tags: ["avatar", "skinning", "GLTF", "live data"],
+      },
+      {
+        slug: "baelo-claudia",
+        title: "Medieval Castle",
+        description:
+          "The castle scan as a PlayCanvas entity. Load progress first, then a slow orbit over the keep.",
+        tags: ["GLTF", "photogrammetry", "location", "live data"],
+      },
+      {
+        slug: "material-lab",
+        title: "Material Lab",
+        description:
+          "Shared StandardMaterial on sphere, box and torus. Metalness and gloss update from the panel.",
+        tags: ["PBR", "materials", "live data"],
+      },
+      {
+        slug: "pick-scene",
+        title: "Pick Scene",
+        description:
+          "Ray vs mesh AABB on the same assembly. Select a part, then explode the entity graph.",
+        tags: ["picking", "entities", "interaction"],
+      },
+      {
+        slug: "entity-scene",
+        title: "Entity Scene",
+        description:
+          "A small hierarchy with Script components: spin the core, orbit the boxes, pause from the panel.",
+        tags: ["entities", "scripts", "hierarchy"],
       },
     ],
   },
@@ -492,4 +632,27 @@ export function getLibrary(id: string): LibraryMeta | undefined {
 
 export function getDemo(libraryId: string, slug: string): DemoMeta | undefined {
   return getLibrary(libraryId)?.demos.find((demo) => demo.slug === slug);
+}
+
+const BOTTOM_HUD_DEMOS = new Set(["planet-coaster"]);
+
+export function demoHasBottomHud(slug: string) {
+  return BOTTOM_HUD_DEMOS.has(slug);
+}
+
+const SIDE_PANEL_DEMOS = new Set([
+  "metal-torus",
+  "bedroom",
+  "gltf-viewer",
+  "avatar-viewer",
+  "baelo-claudia",
+  "material-lab",
+  "pick-scene",
+  "bloom-nodes",
+  "glow-layer",
+  "entity-scene",
+]);
+
+export function demoHasSidePanel(slug: string) {
+  return SIDE_PANEL_DEMOS.has(slug);
 }

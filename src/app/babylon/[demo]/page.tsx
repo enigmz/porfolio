@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import DemoShell from "@/components/DemoShell";
 import BabylonDemo from "@/demos/babylon/loader";
-import { getDemo, libraries } from "@/demos/registry";
+import { demoHasSidePanel, getDemo, libraries } from "@/demos/registry";
 
 export const dynamicParams = false;
 
@@ -42,6 +42,7 @@ export default async function BabylonDemoPage({
       docsLabel={libraries.babylon.docsLabel}
       backHref="/babylon"
       backLabel="Babylon.js demos"
+      asideClassName={demoHasSidePanel(demo) ? "right-[calc(min(22rem,40vw)+1rem)]" : "right-4"}
     >
       <BabylonDemo slug={demo} />
     </DemoShell>

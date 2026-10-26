@@ -329,10 +329,10 @@ function ControlPanel({
   onResetZoom: () => void;
 }) {
   return (
-    <div role="region" aria-label="Live controls" className="relative z-10 flex h-full min-h-0 w-[min(22rem,40vw)] shrink-0 flex-col border-l border-white/10 bg-black/85 text-white backdrop-blur">
-      <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 px-4 pb-3 pt-[4.75rem]">
+    <div role="region" aria-label="Live controls" className="liquid-aside relative z-10 flex h-full min-h-0 w-[min(22rem,40vw)] shrink-0 flex-col text-white">
+      <div className="liquid-aside-head flex shrink-0 items-start justify-between gap-3 px-5 pb-4 pt-[4.75rem]">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-white/50">Controls</p>
+          <p className="liquid-kicker">Controls</p>
           <p className="mt-1 text-[11px] text-white/40">Toggle series, reshape walks, zoom</p>
         </div>
         <div className="flex gap-2">

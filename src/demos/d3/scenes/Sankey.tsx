@@ -345,9 +345,9 @@ function ControlPanel({
   onNodePadding: (value: number) => void;
 }) {
   return (
-    <div role="region" aria-label="Live controls" className="relative z-10 flex h-full min-h-0 w-[min(22rem,40vw)] shrink-0 flex-col border-l border-white/10 bg-black/85 text-white backdrop-blur">
-      <div className="shrink-0 border-b border-white/10 px-4 pb-3 pt-[4.75rem]">
-        <p className="text-xs font-medium uppercase tracking-widest text-white/50">Live data</p>
+    <div role="region" aria-label="Live controls" className="liquid-aside relative z-10 flex h-full min-h-0 w-[min(22rem,40vw)] shrink-0 flex-col text-white">
+      <div className="liquid-aside-head shrink-0 px-5 pb-4 pt-[4.75rem]">
+        <p className="liquid-kicker">Live data</p>
         <p className="mt-1 text-[11px] text-white/40">Edit a flow — the ribbons animate</p>
       </div>
       <div className="min-h-0 flex-1 space-y-5 overflow-auto px-4 py-3">

@@ -263,10 +263,10 @@ function ControlPanel({
     <div
       role="region"
       aria-label="Gantt controls"
-      className="relative z-10 flex h-full min-h-0 w-[min(22rem,40vw)] shrink-0 flex-col border-l border-white/10 bg-black/85 text-white backdrop-blur"
+      className="liquid-aside relative z-10 flex h-full min-h-0 w-[min(22rem,40vw)] shrink-0 flex-col text-white"
     >
-      <div className="shrink-0 border-b border-white/10 px-4 pb-3 pt-[4.75rem]">
-        <h2 className="text-xs font-medium uppercase tracking-widest text-white/55">Controls</h2>
+      <div className="liquid-aside-head shrink-0 px-5 pb-4 pt-[4.75rem]">
+        <h2 className="liquid-kicker">Controls</h2>
         <p className="mt-1 text-[11px] text-white/55">Shift a bar — start and duration animate</p>
       </div>
       <div className="min-h-0 flex-1 space-y-5 overflow-auto px-4 py-3">

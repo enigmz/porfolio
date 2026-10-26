@@ -25,24 +25,24 @@ export default function DemoShell({
   children,
 }: DemoShellProps) {
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#0a0a0f] text-white">
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between border-b border-white/10 bg-black/40 px-5 py-3 backdrop-blur">
-        <div className="flex items-center gap-4">
-          <Link
-            href={backHref}
-            className="rounded-md border border-white/10 bg-black/20 px-3 py-1.5 text-sm text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-          >
+    <div className="relative h-dvh w-full overflow-hidden bg-[#05070c] text-white">
+      <header className="liquid-header absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-4">
+        <div className="pointer-events-auto flex items-center gap-4">
+          <Link href="/" className="site-mark" aria-label="Home">
+            I
+          </Link>
+          <Link href={backHref} className="liquid-link">
             ← {backLabel}
           </Link>
-          <div>
-            <h1 className="text-base font-semibold">{title}</h1>
-          </div>
+          <h1 className="hidden text-sm font-medium tracking-wide text-white/90 sm:block">
+            {title}
+          </h1>
         </div>
         <a
           href={docsHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs text-white/55 transition-colors hover:text-white"
+          className="btn-pill btn-ghost pointer-events-auto py-2 text-[10px]"
         >
           {docsLabel} ↗
           <span className="sr-only"> (opens in a new tab)</span>
@@ -62,13 +62,11 @@ export default function DemoShell({
       <aside
         id="demo-description"
         aria-label="What this shows"
-        className={`pointer-events-none absolute bottom-4 z-20 max-w-sm rounded-xl border border-white/10 bg-black/55 px-4 py-3.5 backdrop-blur ${
-          asideClassName ?? "right-4"
+        className={`liquid-caption pointer-events-none absolute bottom-5 z-20 max-w-sm px-5 py-4 ${
+          asideClassName ?? "right-5"
         }`}
       >
-        <p className="text-xs font-medium uppercase tracking-widest text-white/55">
-          What this shows
-        </p>
+        <p className="liquid-kicker">What this shows</p>
         <p className="mt-2 text-sm leading-relaxed text-white/90">{description}</p>
         {tags.length > 0 ? (
           <div className="mt-3 flex flex-wrap gap-1.5">

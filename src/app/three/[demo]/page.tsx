@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import DemoShell from "@/components/DemoShell";
 import ThreeDemo from "@/demos/three/loader";
-import { getDemo, libraries } from "@/demos/registry";
+import { demoHasBottomHud, demoHasSidePanel, getDemo, libraries } from "@/demos/registry";
 
 export const dynamicParams = false;
 
@@ -42,6 +42,13 @@ export default async function ThreeDemoPage({
       docsLabel={libraries.three.docsLabel}
       backHref="/three"
       backLabel="Three.js demos"
+      asideClassName={
+        demoHasSidePanel(demo)
+          ? "right-[calc(min(22rem,40vw)+1rem)]"
+          : demoHasBottomHud(demo)
+            ? "bottom-36 right-5"
+            : "right-4"
+      }
     >
       <ThreeDemo slug={demo} />
     </DemoShell>
