@@ -41,6 +41,13 @@ export const libraries: Record<LibraryId, LibraryMeta> = {
     dot: "bg-emerald-400",
     demos: [
       {
+        slug: "multiscale-water",
+        title: "Multiscale Water",
+        description:
+          "A waterfall that starts as a coherent sheet and tears into spray. One particle set, rasterized to a phase-fraction grid — stratified vs dispersed, from Wretborn et al. 2026.",
+        tags: ["particles", "fluids", "WebGPU", "live data"],
+      },
+      {
         slug: "planet-coaster",
         title: "Planet Coaster",
         description:
@@ -641,6 +648,7 @@ export function demoHasBottomHud(slug: string) {
 }
 
 const SIDE_PANEL_DEMOS = new Set([
+  "multiscale-water",
   "metal-torus",
   "bedroom",
   "gltf-viewer",

@@ -240,7 +240,11 @@ export default function TerrainHud({
   const toggleTerrainMenu = () => {
     const next = !settings.editTerrain;
     playSfx(next ? openSfx.current : closeSfx.current);
-    onChange({ editTerrain: next });
+    onChange({
+      editTerrain: next,
+      placeObjects: false,
+      selectedModelId: next ? null : settings.selectedModelId,
+    });
   };
 
   const selectTab = (tab: TerrainTab) => {
@@ -472,7 +476,7 @@ export default function TerrainHud({
       </div>
 
       <p className="pointer-events-none absolute bottom-5 left-5 z-30 text-[11px] uppercase tracking-[0.16em] text-white/50">
-        WASD move · Q/E height · RMB look · LMB sculpt/paint/water
+        WASD move · Q/E height · RMB look · LMB sculpt/paint/water/place
       </p>
     </>
   );

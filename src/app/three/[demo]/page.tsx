@@ -46,7 +46,7 @@ export default async function ThreeDemoPage({
         demoHasSidePanel(demo)
           ? "right-[calc(min(22rem,40vw)+1rem)]"
           : demoHasBottomHud(demo)
-            ? "bottom-36 right-5"
+            ? "bottom-52 right-5"
             : "right-4"
       }
     >

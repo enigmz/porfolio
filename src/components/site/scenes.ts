@@ -12,6 +12,7 @@ export function demoScene(libraryId: string, slug: string) {
     "metal-torus": "scene-metal",
     bedroom: "scene-bedroom",
     "planet-coaster": "scene-coaster",
+    "multiscale-water": "scene-water",
   };
   return scenes[slug] ?? libraryScene(libraryId);
 }

@@ -2,9 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three/webgpu";
+import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
 import { float, normalize, positionLocal, texture, uv, vec2, vec3 } from "three/tsl";
 import { attachFlyCamera } from "@/demos/planet-coaster/flyCamera";
+import ObjectRadialMenu, { type ObjectEditMode } from "@/demos/planet-coaster/ObjectRadialMenu";
+import ObjectsHud from "@/demos/planet-coaster/ObjectsHud";
 import TerrainHud from "@/demos/planet-coaster/TerrainHud";
+import {
+  clonePlaceable,
+  findPlaceableRoot,
+  getPlaceable,
+  loadPlaceableTemplate,
+  makeGhost,
+} from "@/demos/planet-coaster/placeObjects";
 import {
   applySculpt,
   createHeightField,
@@ -167,7 +177,12 @@ export default function PlanetCoaster() {
   const [backend, setBackend] = useState("initializing…");
   const [error, setError] = useState<string | null>(null);
   const [settings, setSettings] = useState<PlanetCoasterSettings>(INITIAL_PLANET_COASTER_SETTINGS);
+  const [objectEdit, setObjectEdit] = useState<{ mode: ObjectEditMode; id: string } | null>(null);
   const settingsRef = useRef(settings);
+  const objectEditRef = useRef(objectEdit);
+  const radialRef = useRef<HTMLDivElement>(null);
+  const transformRef = useRef<TransformControls | null>(null);
+  const deselectRef = useRef<() => void>(() => {});
   const patch = (next: Partial<PlanetCoasterSettings>) =>
     setSettings((current) => ({ ...current, ...next }));
 
@@ -176,11 +191,17 @@ export default function PlanetCoaster() {
   }, [settings]);
 
   useEffect(() => {
+    objectEditRef.current = objectEdit;
+    if (transformRef.current && objectEdit) transformRef.current.mode = objectEdit.mode;
+  }, [objectEdit]);
+
+  useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
 
     let renderer: THREE.WebGPURenderer | null = null;
     let fly: ReturnType<typeof attachFlyCamera> | null = null;
+    let transform: TransformControls | null = null;
     let disposed = false;
     let detachPointers: (() => void) | null = null;
     const waterBodies: WaterBody[] = [];
@@ -223,6 +244,12 @@ export default function PlanetCoaster() {
         mount.appendChild(renderer.domElement);
 
         fly = attachFlyCamera(camera, renderer.domElement);
+        transform = new TransformControls(camera, renderer.domElement);
+        transform.size = 0.95;
+        transform.space = "world";
+        transform.detach();
+        transformRef.current = transform;
+        scene.add(transform.getHelper());
 
         const hemi = new THREE.HemisphereLight(0xcfe9ff, 0x6b5a3c, 1.05);
         scene.add(hemi);
@@ -315,6 +342,124 @@ export default function PlanetCoaster() {
           const current = settingsRef.current;
           return current.editTerrain && current.tab === "water";
         };
+        const canPlace = () => {
+          const current = settingsRef.current;
+          return current.placeObjects && Boolean(current.selectedModelId);
+        };
+
+        let ghost: THREE.Object3D | null = null;
+        let ghostModelId: string | null = null;
+        let ghostToken = 0;
+        let selectedObject: THREE.Object3D | null = null;
+        const placed: THREE.Object3D[] = [];
+        const worldBox = new THREE.Box3();
+        const worldCenter = new THREE.Vector3();
+
+        const snapToTerrain = (object: THREE.Object3D, hit: THREE.Intersection) => {
+          if (!hit.uv) return;
+          object.position.set(hit.point.x, heightAtUv(heights, hit.uv.x, hit.uv.y), hit.point.z);
+          object.visible = true;
+        };
+
+        const disposeGhostObject = (object: THREE.Object3D) => {
+          object.traverse((node) => {
+            const mesh = node as THREE.Mesh;
+            if (!mesh.isMesh) return;
+            const material = mesh.material;
+            if (Array.isArray(material)) material.forEach((item) => item.dispose());
+            else material.dispose();
+          });
+          scene.remove(object);
+        };
+
+        const clearGhost = () => {
+          ghostToken += 1;
+          if (ghost) disposeGhostObject(ghost);
+          ghost = null;
+          ghostModelId = null;
+          for (const child of [...scene.children]) {
+            if (child.userData.placementGhost && child !== ghost) disposeGhostObject(child);
+          }
+        };
+
+        const updateGhost = (hit: THREE.Intersection | null) => {
+          if (!ghost) return;
+          if (!hit?.uv) {
+            ghost.visible = false;
+            return;
+          }
+          snapToTerrain(ghost, hit);
+        };
+
+        const ensureGhost = async (modelId: string) => {
+          if (ghost && ghostModelId === modelId) return ghost;
+          const model = getPlaceable(modelId);
+          if (!model) return null;
+          const token = ++ghostToken;
+          try {
+            const template = await loadPlaceableTemplate(model);
+            if (token !== ghostToken || settingsRef.current.selectedModelId !== model.id) return null;
+            if (ghost) disposeGhostObject(ghost);
+            ghost = makeGhost(template);
+            ghost.name = "placement-ghost";
+            ghost.userData.placementGhost = true;
+            ghost.traverse((node) => {
+              node.raycast = () => {};
+            });
+            ghostModelId = model.id;
+            ghost.visible = false;
+            scene.add(ghost);
+            return ghost;
+          } catch (err) {
+            console.error(err);
+            return null;
+          }
+        };
+
+        const selectObject = (object: THREE.Object3D) => {
+          selectedObject = object;
+          if (!transform) return;
+          transform.mode = "translate";
+          transform.attach(object);
+          setObjectEdit({ mode: "translate", id: object.uuid });
+        };
+
+        const deselectObject = () => {
+          selectedObject = null;
+          transform?.detach();
+          setObjectEdit(null);
+        };
+        deselectRef.current = deselectObject;
+
+        const pickScene = (event: PointerEvent) => {
+          const rect = renderer!.domElement.getBoundingClientRect();
+          pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const objectHits = raycaster.intersectObjects(placed, true);
+          const terrainHits = raycaster.intersectObject(terrain);
+          return {
+            object: findPlaceableRoot(objectHits[0]?.object ?? null),
+            objectDistance: objectHits[0]?.distance ?? Number.POSITIVE_INFINITY,
+            terrain: terrainHits[0] ?? null,
+            terrainDistance: terrainHits[0]?.distance ?? Number.POSITIVE_INFINITY,
+          };
+        };
+
+        const placeInstance = (hit: THREE.Intersection) => {
+          const model = getPlaceable(settingsRef.current.selectedModelId);
+          if (!model || !hit.uv) return;
+          const template = loadPlaceableTemplate(model);
+          void template.then((source) => {
+            if (!settingsRef.current.placeObjects || settingsRef.current.selectedModelId !== model.id) return;
+            const instance = clonePlaceable(source);
+            instance.userData.placementGhost = false;
+            snapToTerrain(instance, hit);
+            instance.rotation.y = Math.random() * Math.PI * 2;
+            scene.add(instance);
+            placed.push(instance);
+          });
+        };
 
         const applyPaint = (hit: THREE.Intersection) => {
           const current = settingsRef.current;
@@ -345,7 +490,7 @@ export default function PlanetCoaster() {
 
         const placeBrush = (hit: THREE.Intersection | null) => {
           const current = settingsRef.current;
-          if (!hit?.uv || !current.editTerrain) {
+          if (!hit?.uv || !current.editTerrain || current.placeObjects) {
             brush.visible = false;
             return hit;
           }
@@ -389,35 +534,64 @@ export default function PlanetCoaster() {
 
         const onPointerDown = (event: PointerEvent) => {
           if (event.button !== 0) return;
+          lastPointer = event;
+          if (event.target !== renderer!.domElement) return;
+          if (transform?.dragging || transform?.axis) return;
           const current = settingsRef.current;
+          const pick = pickScene(event);
+          const hitObject = pick.object && pick.objectDistance <= pick.terrainDistance + 0.2;
+
+          if (hitObject && pick.object) {
+            event.preventDefault();
+            if (pick.object !== selectedObject) selectObject(pick.object);
+            return;
+          }
+
+          if (canPlace()) {
+            event.preventDefault();
+            if (selectedObject) deselectObject();
+            if (pick.terrain) placeInstance(pick.terrain);
+            return;
+          }
+
+          if (selectedObject) {
+            event.preventDefault();
+            deselectObject();
+            return;
+          }
+
           if (!current.editTerrain) return;
           event.preventDefault();
-          lastPointer = event;
-          const hit = hitTerrain(event);
-          if (!hit) return;
+          if (!pick.terrain) return;
           if (canWater()) {
-            applyWater(hit);
-            placeBrush(hit);
+            applyWater(pick.terrain);
+            placeBrush(pick.terrain);
             return;
           }
           renderer!.domElement.setPointerCapture(event.pointerId);
-          beginStroke(hit);
-          placeBrush(hit);
-          if (canPaint()) applyPaint(hit);
-          if (canSculpt()) applyHeight(hit, 0.05);
+          beginStroke(pick.terrain);
+          placeBrush(pick.terrain);
+          if (canPaint()) applyPaint(pick.terrain);
+          if (canSculpt()) applyHeight(pick.terrain, 0.05);
         };
         const overTerrainUi = (event: PointerEvent) => {
           const el = event.target as HTMLElement | null;
-          return Boolean(el?.closest?.("#terrain-tool-menu, [aria-label='Editar terreno']"));
+          return Boolean(
+            el?.closest?.(
+              "#terrain-tool-menu, #objects-tray, #object-radial-menu, [aria-label='Editar terreno'], [aria-label='Colocar objetos']",
+            ),
+          );
         };
 
         const onPointerMove = (event: PointerEvent) => {
           lastPointer = event;
           if (overTerrainUi(event) && !stroking) {
             brush.visible = false;
+            if (ghost) ghost.visible = false;
             return;
           }
           const hit = syncBrush(event);
+          if (canPlace() && !selectedObject) updateGhost(hit);
           if (!stroking || !hit?.uv) return;
           const worldX = (hit.uv.x - 0.5) * TERRAIN_SIZE;
           const worldZ = (0.5 - hit.uv.y) * TERRAIN_SIZE;
@@ -435,14 +609,23 @@ export default function PlanetCoaster() {
           }
         };
 
+        const onKeyDown = (event: KeyboardEvent) => {
+          if (event.code !== "Escape" || !selectedObject) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          deselectObject();
+        };
+
         renderer.domElement.style.touchAction = "none";
         renderer.domElement.addEventListener("pointerdown", onPointerDown);
         window.addEventListener("pointermove", onPointerMove);
         window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("keydown", onKeyDown, true);
         detachPointers = () => {
           renderer?.domElement.removeEventListener("pointerdown", onPointerDown);
           window.removeEventListener("pointermove", onPointerMove);
           window.removeEventListener("pointerup", onPointerUp);
+          window.removeEventListener("keydown", onKeyDown, true);
         };
 
         onResize();
@@ -453,13 +636,44 @@ export default function PlanetCoaster() {
           timer.update();
           const dt = Math.min(timer.getDelta(), 0.05);
           fly?.update(dt);
-          renderer!.domElement.style.cursor = settingsRef.current.editTerrain ? "none" : "default";
+          const current = settingsRef.current;
+          renderer!.domElement.style.cursor =
+            selectedObject || !(current.editTerrain || (current.placeObjects && current.selectedModelId))
+              ? "default"
+              : "none";
           if (stroking && lastPointer && canSculpt()) {
             const hit = hitTerrain(lastPointer);
             if (hit) {
               applyHeight(hit, dt);
               placeBrush(hit);
             }
+          }
+          if (selectedObject) {
+            if (ghost) ghost.visible = false;
+          } else if (!canPlace()) {
+            if (ghost) clearGhost();
+          } else if (lastPointer && current.selectedModelId && !overTerrainUi(lastPointer)) {
+            const hit = hitTerrain(lastPointer);
+            if (ghost && ghostModelId === current.selectedModelId) updateGhost(hit);
+            else void ensureGhost(current.selectedModelId).then(() => {
+              if (lastPointer && !overTerrainUi(lastPointer) && !selectedObject) updateGhost(hitTerrain(lastPointer));
+            });
+          } else if (ghost) {
+            ghost.visible = false;
+          }
+          const menu = radialRef.current;
+          if (menu && selectedObject) {
+            worldBox.setFromObject(selectedObject);
+            worldBox.getCenter(worldCenter);
+            worldCenter.project(camera);
+            const { clientWidth: width, clientHeight: height } = mount;
+            const onScreen = worldCenter.z <= 1;
+            menu.style.opacity = onScreen && objectEditRef.current && !transform?.dragging ? "1" : "0";
+            if (onScreen) {
+              menu.style.transform = `translate(${(worldCenter.x * 0.5 + 0.5) * width}px, ${(-worldCenter.y * 0.5 + 0.5) * height}px)`;
+            }
+          } else if (menu) {
+            menu.style.opacity = "0";
           }
           renderer?.render(scene, camera);
         });
@@ -476,6 +690,8 @@ export default function PlanetCoaster() {
       resizeObserver.disconnect();
       detachPointers?.();
       fly?.dispose();
+      transform?.dispose();
+      transformRef.current = null;
       if (renderer) {
         renderer.setAnimationLoop(null);
         renderer.domElement.remove();
@@ -497,6 +713,18 @@ export default function PlanetCoaster() {
     <div className="relative h-full min-h-0 w-full">
       <div ref={mountRef} className="h-full w-full" />
       <TerrainHud settings={settings} onChange={patch} />
+      <ObjectsHud settings={settings} onChange={patch} />
+      <ObjectRadialMenu
+        open={Boolean(objectEdit)}
+        mode={objectEdit?.mode ?? "translate"}
+        objectId={objectEdit?.id ?? ""}
+        menuRef={radialRef}
+        onMode={(mode) => {
+          if (!objectEdit) return;
+          setObjectEdit({ ...objectEdit, mode });
+        }}
+        onClose={() => deselectRef.current()}
+      />
       <div className="pointer-events-none absolute bottom-12 left-5 flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
         <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />
         Three.js · {error ? "error" : backend}

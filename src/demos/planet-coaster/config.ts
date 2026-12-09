@@ -1,4 +1,5 @@
 export const TERRAIN_TEXTURE_DIR = "/planetCoaster/terrain";
+export const PLACEABLE_MODELS_DIR = "/planetCoaster/models";
 export const MENU_OPEN_SFX = "/planetCoaster/audio/effects/menu_abrir.wav";
 export const MENU_CLOSE_SFX = "/planetCoaster/audio/effects/menu_cerrar.wav";
 export const MENU_TAB_SFX = "/planetCoaster/audio/effects/menu_cambiar_pestana.wav";
@@ -55,6 +56,45 @@ export const WATER_TYPES = [
 
 export type WaterTypeId = (typeof WATER_TYPES)[number]["id"];
 
+export type PlaceableModel = {
+  id: string;
+  file: string;
+  category: string;
+  categoryLabel: string;
+  label: string;
+  href: string;
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  trees: "Árboles",
+  stones: "Rocas",
+};
+
+export const PLACEABLE_HEIGHT: Record<string, number> = {
+  trees: 7,
+  stones: 1.6,
+};
+
+function prettyModelLabel(file: string) {
+  return file
+    .replace(/\.glb$/i, "")
+    .replace(/_lowpoly$/i, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+    .trim();
+}
+
+export const PLACEABLE_MODELS: PlaceableModel[] = [
+  { file: "tree_low_poly_lowpoly.glb", category: "trees" },
+  { file: "stone_02.glb", category: "stones" },
+].map((item) => ({
+  ...item,
+  id: `${item.category}-${item.file.replace(/\.glb$/i, "")}`,
+  categoryLabel: CATEGORY_LABELS[item.category] ?? item.category,
+  label: prettyModelLabel(item.file),
+  href: `${PLACEABLE_MODELS_DIR}/${item.category}/${encodeURIComponent(item.file)}`,
+}));
+
 export type PlanetCoasterSettings = {
   editTerrain: boolean;
   tab: TerrainTab;
@@ -66,6 +106,8 @@ export type PlanetCoasterSettings = {
   lockSurface: boolean;
   sculptTool: SculptToolId;
   waterType: number;
+  placeObjects: boolean;
+  selectedModelId: string | null;
 };
 
 export const INITIAL_PLANET_COASTER_SETTINGS: PlanetCoasterSettings = {
@@ -79,4 +121,6 @@ export const INITIAL_PLANET_COASTER_SETTINGS: PlanetCoasterSettings = {
   lockSurface: true,
   sculptTool: "raise",
   waterType: 0,
+  placeObjects: false,
+  selectedModelId: null,
 };

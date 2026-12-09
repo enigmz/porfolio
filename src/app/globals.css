@@ -827,6 +827,13 @@ html.liquid-cursor-on select {
     linear-gradient(180deg, #87c5ea, #3f6b3a);
 }
 
+.scene-water {
+  background:
+    radial-gradient(circle at 46% 58%, rgba(14, 116, 144, 0.55), transparent 36%),
+    radial-gradient(circle at 68% 32%, rgba(125, 211, 252, 0.4), transparent 28%),
+    linear-gradient(180deg, #7dd3fc, #0f172a);
+}
+
 .scene-vortex {
   background:
     conic-gradient(from 90deg, #082f49, #22d3ee, #ea580c, #7c3aed, #082f49);

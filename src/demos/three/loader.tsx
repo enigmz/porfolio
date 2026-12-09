@@ -7,6 +7,7 @@ import SceneLoader from "@/components/canvas/SceneLoader";
 const loading = () => <SceneLoader label="Three.js" />;
 
 const scenes: Record<string, ComponentType> = {
+  "multiscale-water": dynamic(() => import("./scenes/MultiscaleWater"), { ssr: false, loading }),
   "planet-coaster": dynamic(() => import("./scenes/PlanetCoaster"), { ssr: false, loading }),
   "metal-torus": dynamic(() => import("./scenes/MetalTorus"), { ssr: false, loading }),
   bedroom: dynamic(() => import("./scenes/Bedroom"), { ssr: false, loading }),
