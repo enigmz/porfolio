@@ -39,7 +39,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# 3D models (keep local; do not commit)
-*.glb
-*.gltf
