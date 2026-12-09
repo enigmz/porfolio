@@ -29,8 +29,8 @@ const DEEP = new THREE.Color(0x156a78);
 const SHALLOW = new THREE.Color(0x2a9b8f);
 const SKY = new THREE.Color(0xc9e7ea);
 
-type TexNode = {
-  sample: (uvNode: unknown) => { r: { toVar: () => unknown }; rgb: { toVar: () => unknown }; a: unknown };
+type PassTexture = {
+  sample: (uvNode: any) => any;
 };
 
 export function createWaterComposite({
@@ -41,12 +41,12 @@ export function createWaterComposite({
   invProj,
   debug,
 }: {
-  background: TexNode;
-  depthNode: TexNode;
-  coverage: TexNode;
-  spray: TexNode;
-  invProj: unknown;
-  debug: unknown;
+  background: PassTexture;
+  depthNode: PassTexture;
+  coverage: PassTexture;
+  spray: PassTexture;
+  invProj: any;
+  debug: any;
 }) {
   const skyU = vec3(SKY.r, SKY.g, SKY.b);
 
@@ -55,7 +55,7 @@ export function createWaterComposite({
     const texel = vec2(float(1).div(viewportSize.x), float(1).div(viewportSize.y)).mul(7.5);
     const sceneColor = background.sample(uv0).rgb.toVar();
 
-    const sampleCover = (coord: unknown) => coverage.sample(coord).r;
+    const sampleCover = (coord: any) => coverage.sample(coord).r;
     const thick = sampleCover(uv0)
       .mul(0.28)
       .add(sampleCover(uv0.add(vec2(texel.x, 0))).mul(0.14))
@@ -67,7 +67,7 @@ export function createWaterComposite({
       .toVar();
     const waterMask = smoothstep(float(0.02), float(0.28), thick).toVar();
 
-    const sampleDepth = (coord: unknown) => depthNode.sample(coord).r;
+    const sampleDepth = (coord: any) => depthNode.sample(coord).r;
     const depth = sampleDepth(uv0).toVar();
     const dR = sampleDepth(uv0.add(vec2(texel.x, 0)));
     const dU = sampleDepth(uv0.add(vec2(0, texel.y)));
