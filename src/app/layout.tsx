@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WebGPU / WebGL Portfolio",
+  title: "Israel Visedo — WebGPU / WebGL Portfolio",
   description:
-    "Interactive real-time graphics portfolio built with Three.js and Babylon.js on WebGPU and WebGL.",
+    "Portfolio of Israel Visedo Pereira, senior frontend and WebGL engineer. Interactive real-time graphics with Three.js, Babylon.js and WebGPU.",
 };
 
 export default function RootLayout({

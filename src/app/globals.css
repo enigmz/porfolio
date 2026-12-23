@@ -735,6 +735,30 @@ html.liquid-cursor-on select {
   -webkit-backdrop-filter: blur(18px);
 }
 
+.about-portrait {
+  position: relative;
+  flex-shrink: 0;
+  width: 18rem;
+  max-width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(92, 225, 255, 0.28);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.35),
+    0 0 40px rgba(92, 225, 255, 0.12);
+  background: #0b1220;
+}
+
+.about-contact a {
+  color: rgba(236, 254, 255, 0.92);
+  transition: color 0.3s ease;
+}
+
+.about-contact a:hover {
+  color: #fff;
+}
+
 .scene {
   position: absolute;
   inset: 0;
